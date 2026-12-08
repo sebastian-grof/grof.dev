@@ -319,6 +319,16 @@
   .cta .btn.primary:hover { background: #63d18c; border-color: #63d18c; }
   .cta .btn:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
   .info a.fl:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .win .bar .zoom { margin-left: auto; display: flex; align-items: center; gap: 2px; padding: 2px; border-radius: 7px; background: #1c1e22; }
+  .win .bar .zoom button { min-width: 30px; height: 30px; padding: 0 6px; border: 0; border-radius: 5px; background: transparent; color: var(--ink); font: 500 14px/1 var(--mono); cursor: pointer; }
+  .win .bar .zoom button { display: grid; place-items: center; }
+  .win .bar .zoom .zl { min-width: 52px; font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .win .bar .zoom button:hover:not(:disabled) { background: #33363b; color: var(--ink); }
+  .win .bar .zoom button:disabled { opacity: .35; cursor: default; }
+  .win .bar .zoom button:focus-visible { outline: 2px solid var(--key); outline-offset: 1px; }
+  .win .bar .zoom + .dl { margin-left: 8px; }
+  .win .bar .dl { white-space: nowrap; }
+  @media (max-width: 480px) { .win-cv .bar { gap: 10px; } .win-cv .bar .t { display: none; } }
   .win .bar .dl { margin-left: auto; padding: 8px 12px; border-radius: 6px; font-size: 12px; color: var(--ink); background: #33363b; }
   .win .bar .dl:hover { background: #3d4046; }
   .win .bar .dl:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
@@ -414,7 +424,7 @@
   </section>
 
   <section class="win win-cv" id="win-cv" aria-label="cv.pdf">
-    <div class="bar"><div class="dots"><button type="button" data-close="cv" aria-label="Close cv"><span style="background:#ff5f57" data-g="×"></span></button><button type="button" tabindex="-1" aria-hidden="true"><span style="background:#febc2e"></span></button><button type="button" data-max="cv" aria-label="Maximize" title="Maximize"><span style="background:#28c840" data-g="+"></span></button></div><span class="t">cv.pdf</span><a class="dl" href="/cv.pdf" download="Sebastian-Grof-CV.pdf">Download PDF</a></div>
+    <div class="bar"><div class="dots"><button type="button" data-close="cv" aria-label="Close cv"><span style="background:#ff5f57" data-g="×"></span></button><button type="button" tabindex="-1" aria-hidden="true"><span style="background:#febc2e"></span></button><button type="button" data-max="cv" aria-label="Maximize" title="Maximize"><span style="background:#28c840" data-g="+"></span></button></div><span class="t">cv.pdf</span><div class="zoom" role="group" aria-label="Zoom"><button type="button" data-zoom="-1" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="6.75" cy="6.75" r="4.75"/><path d="m10.4 10.4 4.1 4.1"/><path d="M4.5 6.75h4.5"/></svg></button><button type="button" data-zoom="0" class="zl" id="zoom-level" aria-label="Reset zoom" title="Reset zoom">100%</button><button type="button" data-zoom="1" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="6.75" cy="6.75" r="4.75"/><path d="m10.4 10.4 4.1 4.1"/><path d="M4.5 6.75h4.5M6.75 4.5v4.5"/></svg></button></div><a class="dl" href="/cv.pdf" download="Sebastian-Grof-CV.pdf">Download PDF</a></div>
     <div class="viewer">
       <article class="paper">
         <header class="cv-head">
@@ -751,6 +761,25 @@
   const wins = { cv: document.getElementById('win-cv'), photo: document.getElementById('win-photo'), note: document.getElementById('win-note'), proj: document.getElementById('win-proj') };
   let z = 3;
   const front = (w) => { w.style.zIndex = ++z; };
+  // CV zoom: −, reset, + in the title bar (also Ctrl/Cmd + scroll over the page).
+  const paper = document.querySelector('#win-cv .paper'), zl = document.getElementById('zoom-level');
+  const STEPS = [0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
+  let zi = STEPS.indexOf(1);
+  const setZoom = (i) => {
+    zi = Math.max(0, Math.min(STEPS.length - 1, i));
+    paper.style.zoom = STEPS[zi];
+    zl.textContent = Math.round(STEPS[zi] * 100) + '%';
+    wins.cv.querySelector('[data-zoom="-1"]').disabled = zi === 0;
+    wins.cv.querySelector('[data-zoom="1"]').disabled = zi === STEPS.length - 1;
+  };
+  wins.cv.querySelectorAll('[data-zoom]').forEach((b) => b.addEventListener('click', () => {
+    const d = +b.dataset.zoom; setZoom(d ? zi + d : STEPS.indexOf(1));
+  }));
+  wins.cv.querySelector('.viewer').addEventListener('wheel', (e) => {
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault(); setZoom(zi + (e.deltaY < 0 ? 1 : -1));
+  }, { passive: false });
+
   // Phones: one window at a time. Opening one closes the rest.
   const phone = matchMedia('(max-width: 900px)');
   const show = (w) => {
