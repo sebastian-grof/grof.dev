@@ -431,7 +431,7 @@
   const $ = (s) => document.querySelector(s);
   const body = $('.body'), out = $('#out'), input = $('#cmd'), mirror = $('#mirror'), prompt = $('#prompt');
   const initial = [...body.children].filter((el) => el !== out && el !== prompt);
-  const fetchTpl = $('.fetch'), navTpl = $('nav');
+  const fetchTpl = $('.fetch'), navTpl = $('main nav');
 
   const LINKS = {
     cv: { url: '/cv', label: 'LinkedIn' },
