@@ -40,12 +40,11 @@ async function handleMessage(request, env, url) {
   if (typeof data.t !== 'number' || data.t < 3000) return json({ ok: true });
 
   const message = String(data.message ?? '').trim();
-  const email = String(data.email ?? '').trim();
+  // "From" is free text: a name or an email. Never trusted, never blocks sending.
+  const from = String(data.email ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 200);
+  const replyTo = EMAIL_RE.test(from) ? from : null;
   if (!message) return json({ error: 'Empty message' }, 400);
   if (message.length > MAX_LEN) return json({ error: 'Too long' }, 413);
-  if (email && (email.length > 200 || !EMAIL_RE.test(email))) {
-    return json({ error: 'Invalid email' }, 400);
-  }
 
   // At most 2 messages a minute per visitor, 10 a minute in total.
   const ip = request.headers.get('cf-connecting-ip') || 'unknown';
@@ -56,15 +55,16 @@ async function handleMessage(request, env, url) {
   if (!visitor.success || !everyone.success) return json({ error: 'Rate limited' }, 429);
 
   const country = request.cf?.country || 'unknown';
-  const text = `${message}\n\n--\nFrom: ${email || '(no email given)'}\nCountry: ${country}\nSent from the notepad on grof.dev`;
+  const text = `${message}\n\n--\nFrom (as typed, not verified): ${from || '(not given)'}\nCountry: ${country}\nSent from the notepad on grof.dev`;
 
   try {
     await env.EMAIL.send({
       to: TO,
       from: FROM,
-      subject: email ? `New message from ${email}` : 'New message from grof.dev',
+      subject: 'New message on grof.dev',
       text,
-      ...(email ? { replyTo: email } : {}),
+      // Lets you press Reply. The address is whatever the visitor typed.
+      ...(replyTo ? { replyTo } : {}),
     });
     return json({ ok: true });
   } catch (e) {

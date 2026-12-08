@@ -266,7 +266,7 @@
       <span class="note-status" id="note-status" role="status" aria-live="polite"></span>
     </div>
     <form class="note" id="note-form" autocomplete="off">
-      <label class="note-from"><span>From:</span><input type="email" id="note-email" placeholder="your email, if you want a reply" maxlength="200" autocomplete="email"></label>
+      <label class="note-from"><span>From:</span><input type="text" id="note-email" placeholder="your name or email (optional)" maxlength="200" autocomplete="email"></label>
       <textarea id="note-text" maxlength="4000" placeholder="Leave me a message..." aria-label="Message"></textarea>
       <input class="hp" type="text" id="note-website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
     </form>
@@ -632,7 +632,6 @@
   nSend.addEventListener('click', async () => {
     const message = nText.value.trim(), email = nEmail.value.trim();
     if (!message) { status('Write something first', 'err'); nText.focus(); return; }
-    if (email && !nEmail.checkValidity()) { status('That email looks wrong', 'err'); nEmail.focus(); return; }
     save(); nSend.disabled = true; status('Sending...');
     try {
       const r = await fetch('/api/message', {
