@@ -230,7 +230,12 @@
   @media (max-width: 900px) {
     .wall { padding-bottom: 96px; }
     .wall .icons { position: static; padding: 14px 10px 4px; gap: 12px; }
-    .wall .grp { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .wall .grp { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+    /* phones: one compact row of icons; the photo is already in the CV */
+    .wall .icon[data-open="photo"] { display: none; }
+    .wall .icons { padding: 10px 8px 0; }
+    .wall .icon { padding: 6px 2px; gap: 4px; }
+    .wall .icon .g { width: 40px; height: 40px; border-radius: 9px; }
     .icon { width: auto; }
     .win { position: relative; inset: auto; margin: 12px; width: auto; height: auto; scroll-margin-top: 42px; }
     .win .bar { cursor: default; }
@@ -271,7 +276,7 @@
 
   .g.folder { background: var(--win); color: var(--art); }
   .icon .g.folder svg { width: 28px; height: 28px; }
-  .win-proj { left: 12vw; top: 70px; width: min(600px, 52vw); height: calc(100vh - 170px); height: calc(100dvh - 170px); }
+  .win-proj { left: auto; right: 140px; top: 100px; width: min(600px, 48vw); height: calc(100vh - 196px); height: calc(100dvh - 196px); }
   .proj-list { flex: 1; min-height: 0; overflow: auto; }
   .proj { padding: 22px 24px 24px; font-size: 14px; line-height: 1.6; }
   .proj + .proj { border-top: 1px solid var(--line); }
