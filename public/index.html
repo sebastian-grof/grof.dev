@@ -104,8 +104,6 @@
   .p { color: var(--ok); }
   .fetch { display: flex; flex-wrap: wrap; align-items: center; gap: 32px clamp(32px, 6vw, 88px); }
   pre { margin: 0; flex: none; font-family: inherit; font-size: clamp(5px, 0.55vw, 7px); line-height: 1.05; color: var(--art); }
-  /* phones: a smaller portrait so the name and summary show on the first screen */
-  @media (max-width: 700px) { pre { font-size: 3.6px; } .fetch { row-gap: 20px; } }
   .info { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
   h1, .h1 { margin: 0; font-size: clamp(26px, 3vw, 38px); font-weight: 700; letter-spacing: .01em; line-height: 1.2; }
   .rule { margin-top: 6px; width: 11.5ch; border-top: 2px dashed #5b5e64; font-size: clamp(26px, 3vw, 38px); }
@@ -172,7 +170,6 @@
   .hint { color: var(--dim); font-size: .85em; margin-left: auto; padding-left: 1em; white-space: nowrap; }
   .prompt.on .hint, .prompt.typed .hint { display: none; }
   .hidden { display: none !important; }
-  @media (max-width: 480px) { .hint { display: none; } }
 
   /* desktop behind the terminal */
   .wall { display: block; overflow: hidden;
@@ -181,7 +178,7 @@
   html.desk body { overflow: hidden; }
   .shade { position: fixed; inset: 0; z-index: 0; background: rgba(14,15,17,.84); transition: opacity .42s ease; pointer-events: none; }
   html.desk .shade { opacity: 0; }
-  .menubar { position: sticky; top: 0; z-index: 5; width: 100%; height: 30px; padding: 0 14px; display: flex; align-items: center; gap: 18px;
+  .menubar { position: sticky; top: 0; z-index: 5; width: 100%; height: 30px; padding: 6px 14px; display: flex; align-items: center; gap: 18px;
     background: rgba(20,22,25,.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
     font-size: 12px; color: var(--ink); border-bottom: 1px solid rgba(255,255,255,.05); }
   .menubar b { font-weight: 700; }
@@ -339,6 +336,95 @@
   .win .bar .dl:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { .shade { transition: none; } }
 
+  /* ---------- phones: one scrolling page instead of the desktop ---------- */
+  .face, .m-secs, .m-home, .m-back { display: none; }
+  /* phones, inside a screen: the whole title bar is the way home, "← ~/projects" */
+  .m-back { flex: 1; align-items: center; gap: 12px; min-height: 48px; margin: -12px -16px; padding: 0 16px; font-size: 15px; color: var(--ink); }
+  .m-back .arw { color: var(--ok); font-size: 20px; line-height: 1; font-weight: 700; }
+  .m-back:active { background: #2e3136; }
+  .m-back:focus-visible { outline: 2px solid var(--key); outline-offset: -2px; }
+  .cta .arr { margin-left: .6ch; }
+  .cta .arr::after { content: "→"; }
+  @media (max-width: 900px), (max-height: 500px) and (pointer: coarse) {
+    body { display: block; padding: 0 0 env(safe-area-inset-bottom); background: var(--win); }
+    main { max-width: none; border-radius: 0; box-shadow: none; transition: none; }
+    main > .bar .dots { pointer-events: none; }
+    .wall, .shade, .taskbar { display: none !important; }
+    main .body > .links { display: none; }
+    /* one screen at a time: home (the terminal intro), or one section picked in the tab bar */
+    html[data-view] main .body > :not(.m-secs) { display: none; }
+    html[data-view] .m-secs { display: block; }
+    .m-sec { display: none; flex-direction: column; gap: 14px; }
+    html[data-view="projects"] #projects, html[data-view="cv"] #cv, html[data-view="contact"] #contact { display: flex; }
+    .m-sec .cta { margin: 0; }
+    .m-dim { color: var(--dim); margin-top: 6px; }
+    /* home screen: the tab bar is the navigation, the intro sits centred, the prompt is just a cursor */
+    .fetch .cta, .prompt .hint { display: none; }
+    main { min-height: 100dvh; }
+    /* phones: the tab bar already shows the way, so every button is a plain outline */
+    .cta .btn.primary, .m-note #note-send { background: transparent; border: 1px solid #3a3d43; color: var(--ink); font-weight: 500; }
+    .cta .btn.primary:hover, .m-note #note-send:hover { background: #26282c; border-color: #5b5e64; }
+    .m-sec nav a span:first-child { width: 14ch; display: inline-flex; align-items: center; gap: 12px; }
+    .m-sec nav .li { flex: none; width: 18px; height: 18px; color: var(--ink); }
+
+    /* home: three big rows lead to the screens */
+    .m-home { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
+    .m-menu { display: flex; flex-direction: column; max-width: none; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    .m-menu a { display: grid; grid-template-columns: 10ch minmax(0, 1fr) auto; gap: 10px; min-height: 58px; margin: 0; padding: 0 16px; border-radius: 0; }
+    .m-menu a + a { border-top: 1px solid var(--line); }
+    .m-menu a span:first-child { width: auto; }
+    .m-menu .n { color: var(--key); font-weight: 500; }
+    .m-menu .d { color: var(--dim); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .m-menu .go { color: var(--dim); font-size: 20px; line-height: 1; }
+    .m-menu a:hover, .m-menu a:active { background: #25282d; }
+    .m-menu a:hover span:last-child { text-decoration: none; }
+    /* section screens: the title bar sticks to the top and becomes the way back */
+    main { overflow: visible; }
+    html[data-view] main > .bar { position: sticky; top: 0; z-index: 5; }
+    html[data-view] main > .bar .dots { display: none; }
+    html[data-view] .m-back { display: flex; }
+    html[data-view] main > .bar .t { display: none; }
+
+    .m-sec .proj-list { overflow: visible; }
+    .m-sec .proj { padding: 22px 0; }
+    .m-sec .proj:first-child { padding-top: 6px; }
+    .proj details { margin-top: 4px; }
+    .proj summary { display: inline-flex; align-items: center; min-height: 40px; color: var(--key); font-size: 13px; cursor: pointer; list-style: none; }
+    .proj summary::-webkit-details-marker { display: none; }
+    .proj summary::before { content: "+ "; white-space: pre; }
+    .proj details[open] summary::before { content: "− "; }
+    .proj details ul { margin-top: 2px; }
+
+    .m-sec .viewer { padding: 0; background: none; overflow: visible; }
+    .m-sec .paper { max-width: none; padding: 0; background: none; box-shadow: none; color: var(--ink);
+      font: inherit; font-size: 14px; line-height: 1.6; zoom: 1 !important; }
+    .m-sec .cv-head { display: none; }
+    .m-sec .paper h2 { margin: 28px 0 10px; padding-bottom: 6px; border-bottom: 1px dashed #3a3d43; color: var(--key); font-size: 12px; }
+    .m-sec .paper h2:first-of-type { margin-top: 4px; }
+    .m-sec .paper h3 { font-size: 14px; font-weight: 700; }
+    .m-sec .paper .muted, .m-sec .paper dd, .m-sec .paper ul { color: var(--dim); }
+    .m-sec .paper li::marker { color: #5b5e64; }
+    .m-sec .paper dt { color: var(--ink); font-weight: 500; }
+    .m-sec .paper a { color: var(--key); }
+    .m-sec .paper .tags li { padding: 4px 10px; border-radius: 6px; background: var(--bar); color: var(--ink); font-size: 12px; }
+
+    .m-note { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #191b1f; }
+    .m-note .note { flex: none; }
+    .m-note .note textarea { min-height: 170px; }
+    .m-note .note-foot { order: 2; }
+    .m-note .note-menu { order: 3; gap: 12px; padding: 10px 12px; border-bottom: 0; border-top: 1px solid var(--line); }
+    .m-note #note-save { display: none; }
+    .m-note .note-status { order: 1; margin: 0 auto 0 0; }
+    .m-note #note-send { order: 2; min-height: 44px; padding: 0 22px; font-size: 14px; }
+  }
+  /* phones held upright: a small real photo next to the name instead of the ASCII portrait */
+  @media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
+    .fetch pre { display: none; }
+    .who { display: flex; align-items: center; gap: 16px; }
+    .who .rule { width: auto; }
+    .face { display: block; flex: none; width: 64px; height: 64px; border-radius: 10px; border: 1px solid var(--line); object-fit: cover; }
+  }
+
 </style>
 </head>
 <body>
@@ -486,14 +572,15 @@
   </section>
 </div>
 <div class="shade" aria-hidden="true"></div>
-<main>
+<main id="top">
   <div class="bar">
     <div class="dots">
       <button type="button" id="btn-close" aria-label="Close" title="Close"><span style="background:#ff5f57" data-g="×"></span></button>
       <button type="button" id="btn-min" aria-label="Minimize" title="Minimize"><span style="background:#febc2e" data-g="−"></span></button>
       <button type="button" id="btn-full" aria-label="Full screen" title="Full screen"><span style="background:#28c840" data-g="+"></span></button>
     </div>
-    <span class="t">sebastian@grof.dev:~</span>
+    <a class="m-back" href="#home" aria-label="Back to home"><span class="arw" aria-hidden="true">←</span><span id="back-path">~</span></a>
+    <span class="t" id="term-title">sebastian@grof.dev:~</span>
   </div>
 
   <div class="body">
@@ -547,8 +634,10 @@
 
       <div class="info">
         <div>
+          <div class="who"><img class="face" src="/sebastian.jpg" width="64" height="64" alt=""><div>
           <h1>Sebastian Grof</h1>
           <div class="rule" aria-hidden="true"></div>
+          </div></div>
           <p class="lede">I build software that real people rely on, from the first idea to production.</p>
         </div>
         <dl>
@@ -558,7 +647,7 @@
           <dt>Stack:</dt><dd>Django · Vue · Nuxt · PostgreSQL · Docker</dd>
         </dl>
         <p class="cta">
-          <a class="btn primary" href="#projects" data-desk="proj">See my projects →</a>
+          <a class="btn primary" href="#projects" data-desk="proj">See my projects <span class="arr" aria-hidden="true"></span></a>
           <a class="btn" href="#cv" data-desk="cv">Open CV</a>
         </p>
       </div>
@@ -567,13 +656,49 @@
     <div class="links">
       <p><span class="p">$</span> ls ~/links</p>
       <nav aria-label="Links">
-        <a href="#message" data-desk="note"><span>message</span><span>leave me a note →</span></a>
+        <a href="#contact" data-desk="note"><span>message</span><span>leave me a note →</span></a>
         <a href="mailto:sebastian@grof.dev"><span>email</span><span>sebastian@grof.dev</span></a>
         <a href="/github"><span>github</span><span>sebastian-grof ↗</span></a>
         <a href="/cv"><span>linkedin</span><span>sebastian-grof ↗</span></a>
         <a href="https://bsky.app/profile/grof.dev"><span>bluesky</span><span>@grof.dev ↗</span></a>
         <a href="/ig"><span>instagram</span><span>sebastian.grof ↗</span></a>
       </nav>
+    </div>
+
+    <!-- phones: the way into each screen, right under the intro -->
+    <div class="m-home">
+      <p><span class="p">$</span> ls ~</p>
+      <nav class="m-menu" aria-label="Sections">
+        <a href="#projects"><span class="n">projects/</span><span class="d">things I've built</span><span class="go" aria-hidden="true">›</span></a>
+        <a href="#cv"><span class="n">cv.pdf</span><span class="d">experience, education</span><span class="go" aria-hidden="true">›</span></a>
+        <a href="#contact"><span class="n">contact</span><span class="d">email, links, message</span><span class="go" aria-hidden="true">›</span></a>
+      </nav>
+    </div>
+
+    <!-- phones: the desktop windows' content is moved into these sections, so the site reads as one page -->
+    <div class="m-secs" id="m-secs">
+      <section class="m-sec" id="projects" aria-label="Projects">
+        <p><span class="p">$</span> ls ~/projects</p>
+        <div class="m-slot"></div>
+      </section>
+      <section class="m-sec" id="cv" aria-label="CV">
+        <p><span class="p">$</span> cat cv.pdf</p>
+        <p class="cta"><a class="btn primary" href="/cv.pdf" download="Sebastian-Grof-CV.pdf">Download PDF ↓</a></p>
+        <div class="m-slot"></div>
+      </section>
+      <section class="m-sec" id="contact" aria-label="Contact">
+        <p><span class="p">$</span> contact</p>
+        <p class="cta"><a class="btn primary" href="mailto:sebastian@grof.dev">Email me</a></p>
+        <nav aria-label="Profiles">
+          <a href="mailto:sebastian@grof.dev"><span><svg class="li" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414zM0 4.697v7.104l5.803-3.558zM6.761 8.83l-6.57 4.027A2 2 0 0 0 2 14h12a2 2 0 0 0 1.808-1.144l-6.57-4.027L8 9.586zm3.436-.586L16 11.801V4.697z"/></svg>email</span><span>sebastian@grof.dev</span></a>
+          <a href="/cv"><span><svg class="li" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z"/></svg>linkedin</span><span>sebastian-grof ↗</span></a>
+          <a href="/github"><span><svg class="li" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg>github</span><span>sebastian-grof ↗</span></a>
+          <a href="https://bsky.app/profile/grof.dev"><span><svg class="li" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3.468 1.948C5.303 3.325 7.276 6.118 8 7.616c.725-1.498 2.698-4.29 4.532-5.668C13.855.955 16 .186 16 2.632c0 .489-.28 4.105-.444 4.692-.572 2.04-2.653 2.561-4.504 2.246 3.236.551 4.06 2.375 2.281 4.2-3.376 3.464-4.852-.87-5.23-1.98-.07-.204-.103-.3-.103-.218 0-.081-.033.014-.102.218-.379 1.11-1.855 5.444-5.231 1.98-1.778-1.825-.955-3.65 2.28-4.2-1.85.315-3.932-.205-4.503-2.246C.28 6.737 0 3.12 0 2.632 0 .186 2.145.955 3.468 1.948"/></svg>bluesky</span><span>@grof.dev ↗</span></a>
+          <a href="/ig"><span><svg class="li" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.9 3.9 0 0 0-1.417.923A3.9 3.9 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.555 0 5.827 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.445.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.827 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.9 3.9 0 0 0 1.416-.923c.445-.445.718-.891.923-1.417.197-.509.332-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.175-1.433-.372-1.941a3.9 3.9 0 0 0-.923-1.417A3.9 3.9 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 7.998 0zm-.717 1.442h.718c2.136 0 2.389.007 3.232.046.78.035 1.204.166 1.486.275.373.145.64.319.92.599s.453.546.598.92c.11.281.24.705.275 1.485.039.843.047 1.096.047 3.231s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.5 2.5 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.5 2.5 0 0 1-.92-.598 2.5 2.5 0 0 1-.6-.92c-.109-.281-.24-.705-.275-1.485-.038-.843-.046-1.096-.046-3.233s.008-2.388.046-3.231c.036-.78.166-1.204.276-1.486.145-.373.319-.64.599-.92s.546-.453.92-.598c.282-.11.705-.24 1.485-.276.738-.034 1.024-.044 2.515-.045zm4.988 1.328a.96.96 0 1 0 0 1.92.96.96 0 0 0 0-1.92m-4.27 1.122a4.109 4.109 0 1 0 0 8.217 4.109 4.109 0 0 0 0-8.217m0 1.441a2.667 2.667 0 1 1 0 5.334 2.667 2.667 0 0 1 0-5.334"/></svg>instagram</span><span>sebastian.grof ↗</span></a>
+        </nav>
+        <p class="m-dim">or leave a message right here:</p>
+        <div class="m-slot m-note"></div>
+      </section>
     </div>
 
     <div class="out" id="out" aria-live="polite"></div>
@@ -600,7 +725,7 @@
 (() => {
   const $ = (s) => document.querySelector(s);
   const body = $('.body'), out = $('#out'), input = $('#cmd'), mirror = $('#mirror'), prompt = $('#prompt');
-  const initial = [...body.children].filter((el) => el !== out && el !== prompt);
+  const initial = [...body.children].filter((el) => el !== out && el !== prompt && el.id !== 'm-secs');
   const fetchTpl = $('.fetch'), navTpl = $('main nav');
 
   const LINKS = {
@@ -785,17 +910,12 @@
     e.preventDefault(); setZoom(zi + (e.deltaY < 0 ? 1 : -1));
   }, { passive: false });
 
-  // Phones: one window at a time. Opening one closes the rest.
-  const phone = matchMedia('(max-width: 900px)');
+  // Phones (and phones turned sideways): one scrolling page, no desktop. See setMode below.
+  const phone = matchMedia('(max-width: 900px), (max-height: 500px) and (pointer: coarse)');
   const show = (w) => {
     if (phone.matches) Object.values(wins).forEach((o) => { if (o !== w) o.hidden = true; });
     w.hidden = false; front(w);
   };
-  phone.addEventListener('change', () => {
-    if (!phone.matches) return;
-    const open = Object.values(wins).filter((o) => !o.hidden);
-    if (open.length > 1) show(open.sort((a, b) => (+b.style.zIndex || 0) - (+a.style.zIndex || 0))[0]);
-  });
   wall.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => {
     const w = wins[b.dataset.open]; show(w);
     if (matchMedia('(max-width: 900px)').matches) w.scrollIntoView({ block: 'start', behavior: 'smooth' });
@@ -843,7 +963,11 @@
     try { localStorage.setItem(KEY, JSON.stringify({ text: nText.value, email: nEmail.value })); } catch {}
     dirty(false); status('Saved');
   };
-  [nText, nEmail].forEach((n) => n.addEventListener('input', () => { dirty(true); count(); status(''); }));
+  [nText, nEmail].forEach((n) => n.addEventListener('input', () => {
+    dirty(true); count(); status('');
+    // phones have no Save button: keep the draft quietly
+    if (phone.matches) try { localStorage.setItem(KEY, JSON.stringify({ text: nText.value, email: nEmail.value })); } catch {}
+  }));
   document.getElementById('note-save').addEventListener('click', save);
   wins.note.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
@@ -943,14 +1067,22 @@
 
   // Click outside the terminal window (the dark area around it): minimize it, like the yellow button.
   document.addEventListener('click', (e) => {
-    if (root.classList.contains('desk') || root.classList.contains('max') || document.fullscreenElement) return;
-    if (e.target.closest('main, .taskbar, a, button')) return;
+    if (phone.matches || root.classList.contains('desk') || root.classList.contains('max') || document.fullscreenElement) return;
+    if (e.target.closest('main, .taskbar, .tabs, a, button')) return;
     if (String(window.getSelection())) return;
     document.getElementById('btn-min').click();
   });
 
   // "cv" and "message" in the terminal: minimize it and open that desktop window.
+  const SEC = { proj: 'projects', cv: 'cv', note: 'contact' };
   const toDesk = (name) => {
+    if (phone.matches) {
+      // phones: scroll to that section instead (after the terminal has printed its line)
+      if (!SEC[name]) return;
+      document.activeElement?.blur?.();
+      setTimeout(() => { location.hash = SEC[name]; }, 30);
+      return;
+    }
     if (document.fullscreenElement) document.exitFullscreen();
     hide('min', 'sebastian@grof.dev');
     const w = wins[name];
@@ -962,13 +1094,13 @@
   document.addEventListener('desk', (e) => toDesk(e.detail));
   // Esc leaves the terminal for the desktop.
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || root.classList.contains('desk') || document.fullscreenElement) return;
+    if (e.key !== 'Escape' || phone.matches || root.classList.contains('desk') || document.fullscreenElement) return;
     e.preventDefault();
     toDesk(null);
   });
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[data-desk]');
-    if (!a) return;
+    if (!a || phone.matches) return; // phones: a normal link to the section, so Back works
     e.preventDefault();
     toDesk(a.dataset.desk);
   });
@@ -985,6 +1117,66 @@
     setTimeout(() => { if (!document.fullscreenElement) setMax(true); }, 250);
   });
   document.addEventListener('fullscreenchange', () => setMax(!!document.fullscreenElement));
+
+  // Phones: move each window's content into its section on the page, and back when the
+  // screen gets wide again. The windows themselves stay as they are for the desktop.
+  const moved = {};
+  const setMode = () => {
+    const on = phone.matches;
+    Object.entries(SEC).forEach(([k, id]) => {
+      const w = wins[k], slot = document.querySelector('#' + id + ' .m-slot');
+      if (on && !moved[k]) {
+        moved[k] = [...w.children].filter((n) => !n.matches('.bar, .rz'));
+        slot.append(...moved[k]);
+      } else if (!on && moved[k]) {
+        const rz = w.querySelector('.rz');
+        moved[k].forEach((n) => w.insertBefore(n, rz));
+        moved[k] = null;
+      }
+    });
+    // project details fold away under "more" on phones
+    document.querySelectorAll('.proj').forEach((p) => {
+      const d = p.querySelector(':scope > details'), ul = p.querySelector(':scope > ul');
+      if (on && ul) {
+        const det = document.createElement('details'), s = document.createElement('summary');
+        s.textContent = 'more'; det.append(s); ul.replaceWith(det); det.append(ul);
+      } else if (!on && d) d.replaceWith(d.querySelector('ul'));
+    });
+    if (on) {
+      desk(false); win.classList.remove('min', 'gone', 'away'); bar.hidden = true;
+      Object.values(wins).forEach((w) => { w.classList.remove('maxed'); ['left', 'top', 'right', 'width', 'height'].forEach((p) => w.style.removeProperty(p)); });
+    } else setZoom(zi);
+  };
+  setMode();
+  phone.addEventListener('change', setMode);
+
+  // Phones: the address (#projects, #cv, #contact) picks the screen, so Back, refresh and shared links work.
+  const title = document.getElementById('term-title');
+  const PATH = { projects: '~/projects', cv: '~/cv.pdf', contact: '~/contact' };
+  let fromHome = false;
+  const route = (jump) => {
+    const was = root.dataset.view;
+    const v = { projects: 'projects', cv: 'cv', contact: 'contact', message: 'contact' }[location.hash.slice(1)];
+    if (v) root.dataset.view = v; else delete root.dataset.view;
+    fromHome = jump && !was && !!v;
+    if (v) document.getElementById('back-path').textContent = PATH[v];
+    if (jump && phone.matches) window.scrollTo(0, 0);
+  };
+  window.addEventListener('hashchange', () => route(true));
+  phone.addEventListener('change', () => route(false));
+  // ← in the title bar: step back to home (through history when we came from there, so Back stays tidy)
+  document.querySelector('.m-back').addEventListener('click', (e) => {
+    e.preventDefault();
+    if (fromHome) history.back(); else location.hash = 'home';
+  });
+  route(false);
+  // a link straight to a screen: start at its top (the browser would scroll to the section)
+  addEventListener('load', () => { if (phone.matches && root.dataset.view && performance.getEntriesByType('navigation')[0]?.type !== 'reload') setTimeout(() => scrollTo(0, 0), 60); });
+
+  // A shared link like grof.dev/#cv on a computer opens that window.
+  const deep = { projects: 'proj', cv: 'cv', contact: 'note', message: 'note' }[location.hash.slice(1)];
+  const nav = performance.getEntriesByType('navigation')[0];
+  if (deep && !phone.matches && (!nav || nav.type !== 'reload')) toDesk(deep);
 })();
 </script>
 </body>
