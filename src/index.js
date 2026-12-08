@@ -1,0 +1,74 @@
+// grof.dev: serves the static site from ./public and handles the
+// "leave a message" notepad, which emails messages to Sebastian.
+
+const TO = 'sebastian@grof.dev';
+const FROM = { email: 'message@notify.grof.dev', name: 'grof.dev message' };
+const MAX_LEN = 4000;
+const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
+
+const json = (body, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+  });
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === '/api/message') return handleMessage(request, env, url);
+    return env.ASSETS.fetch(request);
+  },
+};
+
+async function handleMessage(request, env, url) {
+  if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
+
+  // Only the site itself may post here.
+  if (request.headers.get('origin') !== url.origin) return json({ error: 'Forbidden' }, 403);
+  if (!(request.headers.get('content-type') || '').includes('application/json')) {
+    return json({ error: 'Bad request' }, 400);
+  }
+
+  const raw = await request.text();
+  if (raw.length > 16000) return json({ error: 'Too long' }, 413);
+  let data;
+  try { data = JSON.parse(raw); } catch { return json({ error: 'Bad request' }, 400); }
+
+  // Bot traps: a hidden field people never fill in, and a form sent
+  // within 3 seconds of opening the page. Pretend it worked.
+  if (data.website) return json({ ok: true });
+  if (typeof data.t !== 'number' || data.t < 3000) return json({ ok: true });
+
+  const message = String(data.message ?? '').trim();
+  const email = String(data.email ?? '').trim();
+  if (!message) return json({ error: 'Empty message' }, 400);
+  if (message.length > MAX_LEN) return json({ error: 'Too long' }, 413);
+  if (email && (email.length > 200 || !EMAIL_RE.test(email))) {
+    return json({ error: 'Invalid email' }, 400);
+  }
+
+  // At most 2 messages a minute per visitor, 10 a minute in total.
+  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+  const [visitor, everyone] = await Promise.all([
+    env.PER_VISITOR.limit({ key: ip }),
+    env.ALL_VISITORS.limit({ key: 'all' }),
+  ]);
+  if (!visitor.success || !everyone.success) return json({ error: 'Rate limited' }, 429);
+
+  const country = request.cf?.country || 'unknown';
+  const text = `${message}\n\n--\nFrom: ${email || '(no email given)'}\nCountry: ${country}\nSent from the notepad on grof.dev`;
+
+  try {
+    await env.EMAIL.send({
+      to: TO,
+      from: FROM,
+      subject: email ? `New message from ${email}` : 'New message from grof.dev',
+      text,
+      ...(email ? { replyTo: email } : {}),
+    });
+    return json({ ok: true });
+  } catch (e) {
+    console.error('Email send failed', e?.code, e?.message);
+    return json({ error: 'Send failed' }, 502);
+  }
+}

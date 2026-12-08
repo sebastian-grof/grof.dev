@@ -13,3 +13,15 @@ Short links (`/cv`, `/github`, `/ig`) and the `www` → apex redirect are Cloudf
 ```bash
 npx wrangler deploy
 ```
+
+## Message notepad
+
+`message.txt` on the desktop posts to `/api/message`, handled by `src/index.js`,
+which emails the text to sebastian@grof.dev through Cloudflare Email Sending
+(sender domain `notify.grof.dev`). The `send_email` binding in `wrangler.jsonc`
+can only send to that one address. Spam protection: hidden trap field, a
+3-second minimum before sending, length limits, and rate limits (2 a minute per
+visitor, 10 a minute overall).
+
+Run locally with `npx wrangler dev`; emails are simulated and written to
+`.wrangler/tmp/email/` instead of being sent.

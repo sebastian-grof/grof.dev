@@ -10,6 +10,7 @@
 <meta property="og:description" content="Software developer in Slovakia. Python · TypeScript · Vue · Django.">
 <meta property="og:url" content="https://grof.dev/">
 <meta property="og:type" content="profile">
+<meta property="og:image" content="https://grof.dev/sebastian.jpg">
 <meta name="theme-color" content="#0e0f11">
 <link rel="me" href="https://github.com/sebastian-grof">
 <link rel="me" href="https://bsky.app/profile/grof.dev">
@@ -48,7 +49,6 @@
 
   /* desktop behind the window */
   .wall { position: fixed; inset: 0; z-index: 0; display: grid; place-items: center; background: var(--bg) center / cover no-repeat; }
-  .wall .empty { font-size: 13px; letter-spacing: .06em; color: #55585e; }
   .taskbar {
     position: fixed; z-index: 2; left: 50%; bottom: 16px; transform: translate(-50%, 0);
     display: flex; gap: 6px; padding: 6px; border-radius: 14px;
@@ -68,6 +68,13 @@
     width: 28px; height: 28px; border-radius: 7px; background: var(--win); color: var(--ok);
     display: grid; place-items: center; font-weight: 700; font-size: 13px;
   }
+  .taskbar { align-items: center; }
+  .taskbar .sep { width: 1px; height: 28px; margin: 0 4px; background: rgba(255,255,255,.12); }
+  .taskbar .dock { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; color: var(--dim); transition: background .15s ease, color .15s ease; }
+  .taskbar .dock:hover { background: #33363b; color: #fff; }
+  .taskbar .dock:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+  .taskbar .dock svg { width: 20px; height: 20px; }
+  @media (max-width: 520px) { #restore-label { display: none; } .taskbar button { padding: 0 8px; } }
   .bar { display: flex; align-items: center; gap: 16px; padding: 12px 16px; background: var(--bar); border-bottom: 1px solid var(--line); }
   .dots { display: flex; gap: 0; margin: -10px 0 -10px -10px; }
   .dots button {
@@ -141,10 +148,178 @@
   .prompt.on .hint, .prompt.typed .hint { display: none; }
   .hidden { display: none !important; }
   @media (max-width: 480px) { .hint { display: none; } }
+
+  /* desktop behind the terminal */
+  .wall { display: block; overflow: hidden;
+    background: radial-gradient(120% 90% at 20% 10%, #2a2d33 0%, #15171a 55%, #0b0c0e 100%); }
+  html.desk .wall { overflow-y: auto; overscroll-behavior: contain; }
+  html.desk body { overflow: hidden; }
+  .shade { position: fixed; inset: 0; z-index: 0; background: rgba(14,15,17,.84); transition: opacity .42s ease; pointer-events: none; }
+  html.desk .shade { opacity: 0; }
+  .menubar { position: sticky; top: 0; z-index: 5; width: 100%; height: 30px; padding: 0 14px; display: flex; align-items: center; gap: 18px;
+    background: rgba(20,22,25,.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    font-size: 12px; color: var(--ink); border-bottom: 1px solid rgba(255,255,255,.05); }
+  .menubar b { font-weight: 700; }
+  .menubar span { color: var(--dim); }
+  .menubar time { margin-left: auto; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .icons { position: absolute; top: 48px; right: 20px; z-index: 1; display: flex; flex-direction: column; max-width: none; }
+  .grp { display: grid; grid-template-columns: 92px; gap: 18px; }
+  .icon { width: 92px; padding: 8px 4px; border: 0; border-radius: 8px; background: none; color: var(--ink); cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 6px; font: 500 12px/1.2 var(--mono); text-align: center; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+  .icon:hover { background: rgba(255,255,255,.08); }
+  .icon:focus-visible { outline: 2px solid var(--key); outline-offset: 0; }
+  .icon .g { width: 48px; height: 48px; border-radius: 10px; display: grid; place-items: center; font: 700 14px/1 var(--mono);
+    background: var(--win); color: var(--ink); box-shadow: 0 6px 16px rgba(0,0,0,.35); overflow: hidden; }
+  .icon .g img { width: 100%; height: 100%; object-fit: cover; }
+  .g.doc { background: var(--win); color: var(--dim); font-size: 12px; border-radius: 4px; width: 40px; }
+  .g.term { color: var(--ok); }
+  .win { position: absolute; z-index: 2; display: flex; flex-direction: column; background: var(--win); border-radius: 10px; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.05); }
+  .win[hidden] { display: none; }
+  .win .bar { cursor: grab; user-select: none; touch-action: none; padding: 9px 14px; }
+  .win .bar .t { font-size: 12px; }
+  .win .dots button { width: 26px; height: 28px; }
+  .win-cv { left: max(24px, 5vw); top: 54px; width: min(720px, calc(100vw - 460px)); height: calc(100vh - 140px); height: calc(100dvh - 140px); }
+  .win-photo { right: 140px; top: 70px; width: min(300px, 24vw); }
+  .win-photo img { display: block; width: 100%; height: auto; }
+  .viewer { flex: 1; min-height: 0; overflow: auto; background: #3a3d42; padding: 24px; }
+  .paper { max-width: 620px; margin: 0 auto; background: #fff; color: #1d1f22; border-radius: 2px; box-shadow: 0 4px 18px rgba(0,0,0,.35);
+    padding: clamp(24px, 5vw, 48px); font-family: -apple-system, system-ui, "Segoe UI", Roboto, Arial, sans-serif; font-size: 13.5px; line-height: 1.5; }
+  .cv-head { display: flex; gap: 24px; align-items: center; }
+  .cv-head img { flex: none; width: 116px; height: 116px; border-radius: 12px; object-fit: cover; }
+  .cv-head .name { font-size: 28px; font-weight: 700; line-height: 1.2; color: #2f5f9e; margin-bottom: 4px; }
+  .cv-head p { color: #4a4d52; }
+  .cv-head .contact { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; }
+  .paper a { color: #2f5f9e; }
+  .paper a:hover { text-decoration: underline; }
+  .paper h2 { margin: 28px 0 12px; padding-bottom: 6px; border-bottom: 1px solid #2f5f9e; color: #2f5f9e; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .paper h3 { margin: 0; font-size: 15px; font-weight: 600; }
+  .paper .row + .row { margin-top: 16px; }
+  .paper .muted { color: #5d6066; }
+  .paper ul { margin: 6px 0 0; padding-left: 18px; }
+  .paper .tags { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0; }
+  .paper .tags li { padding: 5px 12px; border-radius: 999px; background: #eef2f7; color: #2b3440; font-size: 12.5px; }
+  .paper dl { grid-template-columns: max-content 1fr; gap: 4px 20px; }
+  .paper dt { color: #1d1f22; font-weight: 600; }
+  .paper dd { color: #5d6066; }
+  @media (max-width: 900px) {
+    .wall { padding-bottom: 96px; }
+    .wall .icons { position: static; padding: 14px 10px 4px; gap: 12px; }
+    .wall .grp { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .icon { width: auto; }
+    .win { position: relative; inset: auto; margin: 12px; width: auto; height: auto; }
+    .win .bar { cursor: default; }
+    .win-photo { max-width: 340px; }
+    .viewer { padding: 12px; }
+    .cv-head { flex-direction: column; align-items: flex-start; gap: 16px; }
+  }
+
+  .icon .g.brand svg { width: 24px; height: 24px; }
+  .g.brand { background: var(--win); color: var(--ink); transition: color .15s ease; }
+  .icon:hover .g.brand { color: #fff; }
+  .g.txt { background: var(--win); width: 40px; border-radius: 4px; display: flex; flex-direction: column; justify-content: center; gap: 5px; padding: 0 9px; }
+  .g.txt i { display: block; height: 2px; background: #6b6e74; border-radius: 1px; }
+  .g.txt i:last-child { width: 60%; }
+  .win-note { left: 34vw; top: 120px; width: min(460px, 40vw); height: 360px; }
+  .note-menu { display: flex; align-items: center; gap: 4px; padding: 6px 10px; background: var(--bar); border-bottom: 1px solid var(--line); }
+  .note-menu button { min-height: 30px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font: 500 12px/1 var(--mono); cursor: pointer; }
+  .note-menu button:hover { background: #33363b; }
+  .note-menu button:focus-visible { outline: 2px solid var(--key); outline-offset: 1px; }
+  .note-menu .send { background: var(--ok); color: #0e0f11; font-weight: 700; }
+  .note-menu .send:hover { background: #63d18c; }
+  .note-menu .send:disabled { opacity: .5; cursor: default; }
+  .note-status { margin-left: auto; font-size: 12px; color: var(--dim); }
+  .note-status.ok { color: var(--ok); }
+  .note-status.err { color: #ff8b7f; }
+  .note { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .note-from { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  .note-from span { color: var(--key); }
+  .note input, .note textarea { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: 16px/1.6 var(--mono); }
+  .note input::placeholder, .note textarea::placeholder { color: #6b6e74; }
+  .note textarea { resize: none; padding: 12px 16px; font-size: 14px; }
+  .note-from input { font-size: 13px; }
+  .note .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .note-foot { display: flex; justify-content: space-between; gap: 12px; padding: 6px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--dim); }
+  @media (max-width: 900px) { .wall .win { left: auto; right: auto; top: auto; width: calc(100% - 24px); } .wall .win-note { height: 380px; } }
+  @media (prefers-reduced-motion: reduce) { .shade { transition: none; } }
 </style>
 </head>
 <body>
-<div class="wall" id="wall" aria-hidden="true"><span class="empty">nothing yet</span></div>
+<div class="wall" id="wall" inert>
+  <div class="menubar"><b>grof.dev</b><span>Desktop</span><time id="clock"></time></div>
+
+  <nav class="icons" aria-label="Desktop">
+    <div class="grp" role="group" aria-label="Files">
+    <button type="button" class="icon" data-open="cv"><span class="g doc" aria-hidden="true">PDF</span>cv.pdf</button>
+    <button type="button" class="icon" data-open="photo"><span class="g" aria-hidden="true"><img src="/sebastian.jpg" alt=""></span>sebastian.jpg</button>
+    <button type="button" class="icon" data-open="note"><span class="g txt" aria-hidden="true"><i></i><i></i><i></i><i></i></span>message.txt</button>
+    <button type="button" class="icon" id="open-term"><span class="g term" aria-hidden="true">$_</span>terminal</button>
+    </div>
+  </nav>
+
+
+  <section class="win win-note" id="win-note" aria-label="message.txt" hidden>
+    <div class="bar"><div class="dots"><button type="button" data-close="note" aria-label="Close message.txt"><span style="background:#ff5f57" data-g="×"></span></button><button type="button" tabindex="-1" aria-hidden="true"><span style="background:#febc2e"></span></button><button type="button" tabindex="-1" aria-hidden="true"><span style="background:#28c840"></span></button></div><span class="t" id="note-title">message.txt</span></div>
+    <div class="note-menu">
+      <button type="button" id="note-save">Save</button>
+      <button type="button" id="note-send" class="send">Send</button>
+      <span class="note-status" id="note-status" role="status" aria-live="polite"></span>
+    </div>
+    <form class="note" id="note-form" autocomplete="off">
+      <label class="note-from"><span>From:</span><input type="email" id="note-email" placeholder="your email, if you want a reply" maxlength="200" autocomplete="email"></label>
+      <textarea id="note-text" maxlength="4000" placeholder="Leave me a message..." aria-label="Message"></textarea>
+      <input class="hp" type="text" id="note-website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    </form>
+    <div class="note-foot"><span id="note-count">0 / 4000</span><span>to sebastian@grof.dev</span></div>
+  </section>
+
+  <section class="win win-photo" id="win-photo" aria-label="sebastian.jpg">
+    <div class="bar"><div class="dots"><button type="button" data-close="photo" aria-label="Close photo"><span style="background:#ff5f57" data-g="×"></span></button><button type="button" tabindex="-1" aria-hidden="true"><span style="background:#febc2e"></span></button><button type="button" tabindex="-1" aria-hidden="true"><span style="background:#28c840"></span></button></div><span class="t">sebastian.jpg</span></div>
+    <img src="/sebastian.jpg" width="480" height="480" alt="Sebastian Grof">
+  </section>
+
+  <section class="win win-cv" id="win-cv" aria-label="cv.pdf">
+    <div class="bar"><div class="dots"><button type="button" data-close="cv" aria-label="Close cv"><span style="background:#ff5f57" data-g="×"></span></button><button type="button" tabindex="-1" aria-hidden="true"><span style="background:#febc2e"></span></button><button type="button" tabindex="-1" aria-hidden="true"><span style="background:#28c840"></span></button></div><span class="t">cv.pdf</span></div>
+    <div class="viewer">
+      <article class="paper">
+        <header class="cv-head">
+          <img src="/sebastian.jpg" width="116" height="116" alt="">
+          <div>
+            <p class="name">Sebastian Grof</p>
+            <p>Software Developer · ICT Specialist at the Slovak Debate Association · Computer Science student at Masaryk University</p>
+            <p class="contact"><span class="muted">Bratislava, Slovakia</span><a href="mailto:sebastian@grof.dev">sebastian@grof.dev</a><a href="/github" target="_blank" rel="noopener">github</a><a href="/cv" target="_blank" rel="noopener">linkedin</a></p>
+          </div>
+        </header>
+
+        <h2>Experience</h2>
+        <div class="row">
+          <h3>ICT Specialist · Slovenská debatná asociácia</h3>
+          <p class="muted">Nov 2026 – present (<span data-since="2026-11">2 mos</span>) · Part-time · Bratislava, hybrid</p>
+        </div>
+
+        <h2>Education</h2>
+        <div class="row">
+          <h3>Masaryk University, Brno</h3>
+          <p class="muted">Bachelor's degree, Computer Science · Sep 2026 – present</p>
+        </div>
+        <div class="row">
+          <h3>Gymnázium Jána Baltazára Magina, Vrbové</h3>
+          <p class="muted">Bilingual programme · Sep 2021 – Jun 2026</p>
+        </div>
+
+        <h2>Skills</h2>
+        <ul class="tags">
+          <li>Python</li><li>TypeScript</li><li>C</li><li>Vue.js</li><li>Nuxt</li><li>Django</li><li>PostgreSQL</li><li>Docker</li><li>Git</li>
+          <li>Web development</li><li>System deployment</li><li>Software maintenance</li><li>Debate adjudication</li>
+        </ul>
+
+        <h2>Languages</h2>
+        <dl><dt>Slovak</dt><dd>Native</dd><dt>English</dt><dd>Full professional (C1)</dd></dl>
+      </article>
+    </div>
+  </section>
+</div>
+<div class="shade" aria-hidden="true"></div>
 <main>
   <div class="bar">
     <div class="dots">
@@ -245,6 +420,11 @@
 </main>
 <div class="taskbar" id="taskbar" hidden>
   <button type="button" id="btn-restore"><span class="ico" aria-hidden="true">$_</span><span id="restore-label">sebastian@grof.dev</span></button>
+  <span class="sep" aria-hidden="true"></span>
+  <a class="dock" href="/cv" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z"/></svg></a>
+  <a class="dock" href="/github" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg></a>
+  <a class="dock" href="/ig" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.9 3.9 0 0 0-1.417.923A3.9 3.9 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.555 0 5.827 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.445.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.827 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.9 3.9 0 0 0 1.416-.923c.445-.445.718-.891.923-1.417.197-.509.332-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.175-1.433-.372-1.941a3.9 3.9 0 0 0-.923-1.417A3.9 3.9 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 7.998 0zm-.717 1.442h.718c2.136 0 2.389.007 3.232.046.78.035 1.204.166 1.486.275.373.145.64.319.92.599s.453.546.598.92c.11.281.24.705.275 1.485.039.843.047 1.096.047 3.231s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.5 2.5 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.5 2.5 0 0 1-.92-.598 2.5 2.5 0 0 1-.6-.92c-.109-.281-.24-.705-.275-1.485-.038-.843-.046-1.096-.046-3.233s.008-2.388.046-3.231c.036-.78.166-1.204.276-1.486.145-.373.319-.64.599-.92s.546-.453.92-.598c.282-.11.705-.24 1.485-.276.738-.034 1.024-.044 2.515-.045zm4.988 1.328a.96.96 0 1 0 0 1.92.96.96 0 0 0 0-1.92m-4.27 1.122a4.109 4.109 0 1 0 0 8.217 4.109 4.109 0 0 0 0-8.217m0 1.441a2.667 2.667 0 1 1 0 5.334 2.667 2.667 0 0 1 0-5.334"/></svg></a>
+  <a class="dock" href="mailto:sebastian@grof.dev" aria-label="Email" title="Email"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414zM0 4.697v7.104l5.803-3.558zM6.761 8.83l-6.57 4.027A2 2 0 0 0 2 14h12a2 2 0 0 0 1.808-1.144l-6.57-4.027L8 9.586zm3.436-.586L16 11.801V4.697z"/></svg></a>
 </div>
 <script>
 (() => {
@@ -397,7 +577,92 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const after = (ms, fn) => setTimeout(fn, reduce ? 0 : ms);
 
+  const wall = document.getElementById('wall');
+  const desk = (on) => { root.classList.toggle('desk', on); wall.inert = !on; };
+
+  // Desktop windows: icons open them, the red dot closes them, the title bar drags them.
+  const wins = { cv: document.getElementById('win-cv'), photo: document.getElementById('win-photo'), note: document.getElementById('win-note') };
+  let z = 3;
+  const front = (w) => { w.style.zIndex = ++z; };
+  wall.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => {
+    const w = wins[b.dataset.open]; w.hidden = false; front(w);
+    if (matchMedia('(max-width: 900px)').matches) w.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }));
+  wall.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => { wins[b.dataset.close].hidden = true; }));
+  Object.values(wins).forEach((w) => {
+    w.addEventListener('pointerdown', () => front(w));
+    const bar = w.querySelector('.bar');
+    bar.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button') || matchMedia('(max-width: 900px)').matches) return;
+      const r = w.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+      bar.setPointerCapture(e.pointerId);
+      const move = (ev) => {
+        w.style.left = Math.max(0, Math.min(innerWidth - 80, ev.clientX - dx)) + 'px';
+        w.style.top = Math.max(30, Math.min(innerHeight - 40, ev.clientY - dy)) + 'px';
+        w.style.right = 'auto';
+      };
+      const up = () => { bar.removeEventListener('pointermove', move); bar.removeEventListener('pointerup', up); };
+      bar.addEventListener('pointermove', move); bar.addEventListener('pointerup', up);
+    });
+  });
+
+
+  // message.txt: a notepad that saves a draft in this browser and sends it by email.
+  const loaded = Date.now();
+  const nText = document.getElementById('note-text'), nEmail = document.getElementById('note-email');
+  const nTitle = document.getElementById('note-title'), nStatus = document.getElementById('note-status');
+  const nCount = document.getElementById('note-count'), nSend = document.getElementById('note-send');
+  const KEY = 'grof.dev:message';
+  const status = (text, cls = '') => { nStatus.textContent = text; nStatus.className = 'note-status ' + cls; };
+  const dirty = (on) => { nTitle.textContent = on ? 'message.txt •' : 'message.txt'; };
+  const count = () => { nCount.textContent = nText.value.length + ' / 4000'; };
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (d) { nText.value = d.text || ''; nEmail.value = d.email || ''; count(); }
+  } catch {}
+  const save = () => {
+    try { localStorage.setItem(KEY, JSON.stringify({ text: nText.value, email: nEmail.value })); } catch {}
+    dirty(false); status('Saved');
+  };
+  [nText, nEmail].forEach((n) => n.addEventListener('input', () => { dirty(true); count(); status(''); }));
+  document.getElementById('note-save').addEventListener('click', save);
+  wins.note.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
+  });
+  nSend.addEventListener('click', async () => {
+    const message = nText.value.trim(), email = nEmail.value.trim();
+    if (!message) { status('Write something first', 'err'); nText.focus(); return; }
+    if (email && !nEmail.checkValidity()) { status('That email looks wrong', 'err'); nEmail.focus(); return; }
+    save(); nSend.disabled = true; status('Sending...');
+    try {
+      const r = await fetch('/api/message', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ message, email, website: document.getElementById('note-website').value, t: Date.now() - loaded }),
+      });
+      if (r.ok) {
+        nText.value = ''; count(); dirty(false);
+        try { localStorage.removeItem(KEY); } catch {}
+        status('Sent ✓ Thanks!', 'ok');
+      } else if (r.status === 429) status('Too many messages. Try again in a minute', 'err');
+      else status('Could not send. Email sebastian@grof.dev instead', 'err');
+    } catch { status('Could not send. Check your connection', 'err'); }
+    nSend.disabled = false;
+  });
+
+  const clock = document.getElementById('clock');
+  const tick = () => { clock.textContent = new Date().toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
+  tick(); setInterval(tick, 30000);
+
+  // Time at the current job, counted the way LinkedIn does (both months included).
+  wall.querySelectorAll('[data-since]').forEach((n) => {
+    const [y, m] = n.dataset.since.split('-').map(Number), d = new Date();
+    const t = (d.getFullYear() - y) * 12 + d.getMonth() + 1 - m + 1;
+    const yr = Math.floor(t / 12), mo = t % 12;
+    n.textContent = [yr && yr + (yr > 1 ? ' yrs' : ' yr'), mo && mo + (mo > 1 ? ' mos' : ' mo')].filter(Boolean).join(' ');
+  });
+
   function hide(cls, text) {
+    desk(true);
     win.classList.add(cls);
     label.textContent = text;
     bar.hidden = false;
@@ -405,6 +670,7 @@
     document.getElementById('btn-restore').focus({ preventScroll: true });
   }
   function restore() {
+    desk(false);
     win.classList.remove('away');
     requestAnimationFrame(() => win.classList.remove('min', 'gone'));
     bar.hidden = true;
@@ -417,15 +683,14 @@
     hide('min', 'sebastian@grof.dev');
   });
 
-  // Close: browsers only let a page close tabs it opened itself.
-  // Try it; if the tab is still here, close the window instead.
+  // Close: the terminal window closes and the desktop stays. The taskbar reopens it.
   document.getElementById('btn-close').addEventListener('click', () => {
     if (document.fullscreenElement) document.exitFullscreen();
-    window.close();
-    setTimeout(() => { if (!window.closed) hide('gone', '[Process completed] reopen'); }, 120);
+    hide('gone', '[Process completed] reopen');
   });
 
   document.getElementById('btn-restore').addEventListener('click', restore);
+  document.getElementById('open-term').addEventListener('click', restore);
 
   // Full screen: real browser full screen (like F11) where supported,
   // otherwise just fill the browser window.
