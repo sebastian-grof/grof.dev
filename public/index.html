@@ -7,10 +7,14 @@
 <title>Sebastian Grof — grof.dev</title>
 <meta name="description" content="Sebastian Grof — software developer in Bratislava, Slovakia. Python, TypeScript, Vue, Django. CV and projects.">
 <meta property="og:title" content="Sebastian Grof">
-<meta property="og:description" content="Software developer in Bratislava, Slovakia. Python · TypeScript · Vue · Django.">
+<meta property="og:description" content="Software developer in Bratislava, Slovakia. I build software that real people rely on, from the first idea to production.">
 <meta property="og:url" content="https://grof.dev/">
 <meta property="og:type" content="profile">
-<meta property="og:image" content="https://grof.dev/sebastian.jpg">
+<meta property="og:image" content="https://grof.dev/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sebastian Grof: I build software that real people rely on, from the first idea to production.">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0e0f11">
 <link rel="me" href="https://github.com/sebastian-grof">
 <link rel="me" href="https://bsky.app/profile/grof.dev">
@@ -896,6 +900,14 @@
   });
 
   document.getElementById('btn-restore').addEventListener('click', restore);
+
+  // Click outside the terminal window (the dark area around it): minimize it, like the yellow button.
+  document.addEventListener('click', (e) => {
+    if (root.classList.contains('desk') || root.classList.contains('max') || document.fullscreenElement) return;
+    if (e.target.closest('main, .mbar, .taskbar, a, button')) return;
+    if (String(window.getSelection())) return;
+    document.getElementById('btn-min').click();
+  });
 
   // "cv" and "message" in the terminal: minimize it and open that desktop window.
   const toDesk = (name) => {
