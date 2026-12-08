@@ -399,7 +399,9 @@
       <p><span class="p">$</span> ls ~/links</p>
       <nav aria-label="Links">
         <a href="mailto:sebastian@grof.dev"><span>email</span><span>sebastian@grof.dev</span></a>
-        <a href="/cv"><span>cv</span><span>LinkedIn ↗</span></a>
+        <a href="#cv" data-desk="cv"><span>cv</span><span>open cv.pdf →</span></a>
+        <a href="#message" data-desk="note"><span>message</span><span>leave me a note →</span></a>
+        <a href="/cv"><span>linkedin</span><span>sebastian-grof ↗</span></a>
         <a href="/github"><span>github</span><span>sebastian-grof ↗</span></a>
         <a href="/ig"><span>instagram</span><span>sebastian.grof ↗</span></a>
         <a href="https://bsky.app/profile/grof.dev"><span>bluesky</span><span>@grof.dev ↗</span></a>
@@ -434,7 +436,6 @@
   const fetchTpl = $('.fetch'), navTpl = $('main nav');
 
   const LINKS = {
-    cv: { url: '/cv', label: 'LinkedIn' },
     linkedin: { url: '/cv', label: 'LinkedIn' },
     github: { url: '/github', label: 'GitHub' },
     ig: { url: '/ig', label: 'Instagram' },
@@ -445,7 +446,9 @@
     ['help', 'show this list'],
     ['fastfetch', 'portrait and stack'],
     ['ls', 'list links'],
-    ['cv · github · ig · bluesky', 'open a profile'],
+    ['cv', 'open my CV'],
+    ['message', 'leave me a message'],
+    ['linkedin · github · ig · bluesky', 'open a profile'],
     ['email', 'write me an email'],
     ['clear', 'clear the screen'],
   ];
@@ -453,7 +456,13 @@
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const line = (text, cls = '') => el('div', 'res ' + cls, text);
 
+  // Opens the desktop behind the terminal, optionally with a window in front.
+  const desk = (win) => document.dispatchEvent(new CustomEvent('desk', { detail: win }));
+
   const commands = {
+    cv() { desk('cv'); return line('Opening cv.pdf…', 'dim'); },
+    message() { desk('note'); return line('Opening message.txt…', 'dim'); },
+    desktop() { desk(null); return null; },
     help() {
       const g = el('div', 'res help');
       HELP.forEach(([c, d]) => { g.append(el('span', '', c), el('span', '', d)); });
@@ -689,6 +698,24 @@
   });
 
   document.getElementById('btn-restore').addEventListener('click', restore);
+
+  // "cv" and "message" in the terminal: minimize it and open that desktop window.
+  const toDesk = (name) => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    hide('min', 'sebastian@grof.dev');
+    const w = wins[name];
+    if (w) {
+      w.hidden = false; front(w);
+      if (matchMedia('(max-width: 900px)').matches) after(450, () => w.scrollIntoView({ block: 'start' }));
+    }
+  };
+  document.addEventListener('desk', (e) => toDesk(e.detail));
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-desk]');
+    if (!a) return;
+    e.preventDefault();
+    toDesk(a.dataset.desk);
+  });
   document.getElementById('open-term').addEventListener('click', restore);
 
   // Full screen: real browser full screen (like F11) where supported,
