@@ -642,7 +642,7 @@
         nText.value = ''; count(); dirty(false);
         try { localStorage.removeItem(KEY); } catch {}
         status('Sent ✓ Thanks!', 'ok');
-      } else if (r.status === 429) status('Too many messages. Try again in a minute', 'err');
+      } else if (r.status === 429) status('Message limit reached. Try again later', 'err');
       else status('Could not send. Email sebastian@grof.dev instead', 'err');
     } catch { status('Could not send. Check your connection', 'err'); }
     nSend.disabled = false;
