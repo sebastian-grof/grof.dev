@@ -306,21 +306,6 @@
   .win .bar .dl:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { .shade { transition: none; } }
 
-  /* phones: a bottom bar with the main places, so nobody has to type */
-  .mbar { display: none; }
-  @media (max-width: 700px) {
-    .mbar { position: fixed; z-index: 3; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom));
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px; border-radius: 14px;
-      background: rgba(38,40,44,.9); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 10px 30px rgba(0,0,0,.4); }
-    .mbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 52px;
-      border-radius: 10px; color: var(--ink); font: 500 12px/1 var(--mono); }
-    .mbar a:active { background: #33363b; }
-    .mbar a:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
-    .mbar svg { width: 20px; height: 20px; color: var(--ok); }
-    html.desk .mbar, body:has(#cmd:focus) .mbar { display: none; }
-    html:not(.desk) body { padding-bottom: 96px; }
-  }
 </style>
 </head>
 <body>
@@ -570,12 +555,6 @@
     </label>
   </div>
 </main>
-<nav class="mbar" aria-label="Quick links">
-  <a href="#projects" data-desk="proj"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1 4.5A1.5 1.5 0 0 1 2.5 3h3.38c.4 0 .78.16 1.06.44L8 4.5h5.5A1.5 1.5 0 0 1 15 6v6.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 12.5z"/></svg>Projects</a>
-  <a href="#cv" data-desk="cv"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 0h5.5L14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2m5.5 1.5V3a1.5 1.5 0 0 0 1.5 1.5h1.5zM5 8h6V7H5zm0 2h6V9H5zm0 2h4v-1H5z"/></svg>CV</a>
-  <a href="#message" data-desk="note"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 1a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2.5L8 16l3.5-3H14a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm2 4h8v1H4zm0 3h6v1H4z"/></svg>Message</a>
-  <a href="#desktop" data-desk=""><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5zm8 0A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5zm-8 8A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5zm8 0A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5z"/></svg>Desktop</a>
-</nav>
 <div class="taskbar" id="taskbar" hidden>
   <button type="button" id="btn-restore"><span class="ico" aria-hidden="true">$_</span><span id="restore-label">sebastian@grof.dev</span></button>
   <span class="sep" aria-hidden="true"></span>
@@ -913,7 +892,7 @@
   // Click outside the terminal window (the dark area around it): minimize it, like the yellow button.
   document.addEventListener('click', (e) => {
     if (root.classList.contains('desk') || root.classList.contains('max') || document.fullscreenElement) return;
-    if (e.target.closest('main, .mbar, .taskbar, a, button')) return;
+    if (e.target.closest('main, .taskbar, a, button')) return;
     if (String(window.getSelection())) return;
     document.getElementById('btn-min').click();
   });
