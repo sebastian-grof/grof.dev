@@ -5,9 +5,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sebastian Grof — grof.dev</title>
-<meta name="description" content="Sebastian Grof — software developer in Slovakia. Python, TypeScript, Vue, Django.">
+<meta name="description" content="Sebastian Grof — software developer in Bratislava, Slovakia. Python, TypeScript, Vue, Django. CV and projects.">
 <meta property="og:title" content="Sebastian Grof">
-<meta property="og:description" content="Software developer in Slovakia. Python · TypeScript · Vue · Django.">
+<meta property="og:description" content="Software developer in Bratislava, Slovakia. Python · TypeScript · Vue · Django.">
 <meta property="og:url" content="https://grof.dev/">
 <meta property="og:type" content="profile">
 <meta property="og:image" content="https://grof.dev/sebastian.jpg">
@@ -251,6 +251,9 @@
   .proj-path { font-size: 12px; color: var(--ok); }
   .proj h3 { margin: 4px 0 8px; font-size: 18px; font-weight: 700; }
   .proj-lede { color: var(--ink); }
+  .proj-stats { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 12px 0 0; }
+  .proj-stats b { display: block; font-size: 20px; font-weight: 700; color: var(--ok); line-height: 1.2; }
+  .proj-stats span { font-size: 12px; color: var(--dim); }
   .proj ul { margin: 12px 0 0; padding-left: 18px; color: var(--dim); }
   .proj li + li { margin-top: 4px; }
   .proj li::marker { color: #5b5e64; }
@@ -278,6 +281,12 @@
       height: calc(100% - 30px - 84px) !important; border-radius: 0; }
     .wall .win-photo.maxed { height: auto !important; max-height: calc(100% - 114px); overflow: auto; }
   }
+
+  .info a.fl { color: var(--key); }
+  .info a.fl:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .win .bar .dl { margin-left: auto; padding: 6px 10px; border-radius: 6px; font-size: 12px; color: var(--ink); background: #33363b; }
+  .win .bar .dl:hover { background: #3d4046; }
+  .win .bar .dl:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { .shade { transition: none; } }
 </style>
 </head>
@@ -318,6 +327,7 @@
         <p class="proj-path">~/projects/tabbycat</p>
         <h3>Tabbycat fork for SDA</h3>
         <p class="proj-lede">A maintained fork of Tabbycat, the open-source debate tournament software, adapted for SDA tournament operations and hosting.</p>
+        <p class="proj-stats"><span><b>20+</b>tournaments a year</span><span><b>all</b>SDA tournaments run on it</span></p>
         <ul>
           <li>Draw generation and bye selection, including solo elimination draws</li>
           <li>Cross-examination support and the SDA one-speech format (JDL)</li>
@@ -327,12 +337,13 @@
           <li>Slovak localisation additions and fixes</li>
         </ul>
         <p class="proj-tags"><span>Python</span><span>Django</span><span>Docker</span><span>AGPL-3.0</span></p>
-        <p class="proj-links"><a href="https://github.com/slovakdebate/tabbycat" target="_blank" rel="noopener">slovakdebate/tabbycat ↗</a><a href="https://github.com/TabbycatDebate/tabbycat" target="_blank" rel="noopener">upstream ↗</a></p>
+        <p class="proj-links"><a href="https://tabbycat.sk" target="_blank" rel="noopener">tabbycat.sk ↗</a><a href="https://github.com/slovakdebate/tabbycat" target="_blank" rel="noopener">slovakdebate/tabbycat ↗</a><a href="https://github.com/TabbycatDebate/tabbycat" target="_blank" rel="noopener">upstream ↗</a></p>
       </article>
       <article class="proj">
         <p class="proj-path">~/projects/sda-database</p>
         <h3>SDA Database</h3>
         <p class="proj-lede">The judge accreditation system of the Slovak Debate Association. It turns assessments from tournaments into a transparent, traceable accreditation process, and is used across all SDA tournaments.</p>
+        <p class="proj-stats"><span><b>600+</b>judges on record</span><span><b>20+</b>tournaments a year feed it</span></p>
         <ul>
           <li>Candidates, level-increase proposals, reviews and suspensions in one place, with a full history</li>
           <li>A record for every judge: assessments, feedback, milestones and activity across seasons</li>
@@ -342,7 +353,21 @@
           <li>Role-based access, two-factor authentication, and a profile where judges follow their own progress</li>
         </ul>
         <p class="proj-tags"><span>Python</span><span>Django</span><span>PostgreSQL</span><span>Tabbycat API</span></p>
-        <p class="proj-links"><span class="muted">Internal tool · private repository</span></p>
+        <p class="proj-links"><a href="https://github.com/slovakdebate/SDA-database" target="_blank" rel="noopener">slovakdebate/SDA-database ↗</a></p>
+      </article>
+      <article class="proj">
+        <p class="proj-path">~/projects/debate-compass</p>
+        <h3>Compass</h3>
+        <p class="proj-lede">A mobile-first web app that gives debate adjudicators one-tap access to their Tabbycat private URLs. Sign in once and your current tournaments are just there, with no links pasted into spreadsheets.</p>
+        <ul>
+          <li>A sync job reads Tabbycat's REST API and matches each private URL to the right person by email, aliases included</li>
+          <li>Standalone: no fork or plugin, just a staff API token</li>
+          <li>Installable PWA, fullscreen, with an offline-friendly shell</li>
+          <li>API tokens and private URL keys encrypted at rest, never shown in the admin, logs or the service-worker cache</li>
+          <li>A user can only ever be redirected to their own private URL</li>
+        </ul>
+        <p class="proj-tags"><span>Python</span><span>Django</span><span>JavaScript</span><span>PWA</span><span>Tabbycat API</span><span>AGPL-3.0</span></p>
+        <p class="proj-links"><a href="https://compass.sda.sk" target="_blank" rel="noopener">compass.sda.sk ↗</a><a href="https://github.com/sebastian-grof/debate-compass" target="_blank" rel="noopener">sebastian-grof/debate-compass ↗</a></p>
       </article>
     </div>
   </section>
@@ -353,7 +378,7 @@
   </section>
 
   <section class="win win-cv" id="win-cv" aria-label="cv.pdf">
-    <div class="bar"><div class="dots"><button type="button" data-close="cv" aria-label="Close cv"><span style="background:#ff5f57" data-g="×"></span></button><button type="button" tabindex="-1" aria-hidden="true"><span style="background:#febc2e"></span></button><button type="button" data-max="cv" aria-label="Maximize" title="Maximize"><span style="background:#28c840" data-g="+"></span></button></div><span class="t">cv.pdf</span></div>
+    <div class="bar"><div class="dots"><button type="button" data-close="cv" aria-label="Close cv"><span style="background:#ff5f57" data-g="×"></span></button><button type="button" tabindex="-1" aria-hidden="true"><span style="background:#febc2e"></span></button><button type="button" data-max="cv" aria-label="Maximize" title="Maximize"><span style="background:#28c840" data-g="+"></span></button></div><span class="t">cv.pdf</span><a class="dl" href="/cv.pdf" download="Sebastian-Grof-CV.pdf">Download PDF</a></div>
     <div class="viewer">
       <article class="paper">
         <header class="cv-head">
@@ -476,11 +501,13 @@
         </div>
         <dl>
           <dt>Role:</dt><dd>Software Developer</dd>
-          <dt>Location:</dt><dd>Slovakia</dd>
+          <dt>Location:</dt><dd>Bratislava, Slovakia</dd>
           <dt class="gap">Languages:</dt><dd class="gap">Python · TypeScript · C</dd>
           <dt>Frontend:</dt><dd>Vue · Nuxt</dd>
           <dt>Backend:</dt><dd>Django · APIs · PostgreSQL</dd>
           <dt>Tools:</dt><dd>Docker · Git</dd>
+          <dt class="gap">Projects:</dt><dd class="gap"><a class="fl" href="#projects" data-desk="proj">Tabbycat fork · SDA Database · Compass →</a></dd>
+          <dt>CV:</dt><dd><a class="fl" href="#cv" data-desk="cv">open cv.pdf →</a> · <a class="fl" href="/cv.pdf" download="Sebastian-Grof-CV.pdf">download</a></dd>
         </dl>
       </div>
     </div>
@@ -507,7 +534,7 @@
         <span class="mirror" id="mirror" aria-hidden="true"></span><span class="cur" aria-hidden="true"></span>
         <input id="cmd" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Terminal command. Type help for a list of commands.">
       </span>
-      <span class="hint" aria-hidden="true">type help</span>
+      <span class="hint" aria-hidden="true">try cv · projects · help</span>
     </label>
   </div>
 </main>
@@ -702,7 +729,7 @@
     w.addEventListener('pointerdown', () => front(w));
     const bar = w.querySelector('.bar');
     bar.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('button') || matchMedia('(max-width: 900px)').matches) return;
+      if (e.target.closest('button, a') || matchMedia('(max-width: 900px)').matches) return;
       if (w.classList.contains('maxed')) return;
       const r = w.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
       bar.setPointerCapture(e.pointerId);
