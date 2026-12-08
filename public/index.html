@@ -241,6 +241,43 @@
   .note .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
   .note-foot { display: flex; justify-content: space-between; gap: 12px; padding: 6px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--dim); }
   @media (max-width: 900px) { .wall .win { left: auto; right: auto; top: auto; width: calc(100% - 24px); } .wall .win-note { height: 380px; } }
+
+  .g.folder { background: var(--win); color: var(--art); }
+  .icon .g.folder svg { width: 28px; height: 28px; }
+  .win-proj { left: 12vw; top: 70px; width: min(600px, 52vw); height: calc(100vh - 170px); height: calc(100dvh - 170px); }
+  .proj-list { flex: 1; min-height: 0; overflow: auto; }
+  .proj { padding: 22px 24px 24px; font-size: 14px; line-height: 1.6; }
+  .proj + .proj { border-top: 1px solid var(--line); }
+  .proj-path { font-size: 12px; color: var(--ok); }
+  .proj h3 { margin: 4px 0 8px; font-size: 18px; font-weight: 700; }
+  .proj-lede { color: var(--ink); }
+  .proj ul { margin: 12px 0 0; padding-left: 18px; color: var(--dim); }
+  .proj li + li { margin-top: 4px; }
+  .proj li::marker { color: #5b5e64; }
+  .proj-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .proj-tags span { padding: 4px 10px; border-radius: 6px; background: var(--bar); color: var(--ink); font-size: 12px; }
+  .proj-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; font-size: 13px; }
+  .proj-links a { color: var(--key); }
+  .proj-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .proj-links .muted { color: var(--dim); }
+  @media (max-width: 900px) { .wall .win-proj { height: auto; } .proj { padding: 18px 16px 20px; } }
+
+  /* window resizing: drag any edge or corner, or the green dot to maximize */
+  .rz { position: absolute; z-index: 3; }
+  .rz.n, .rz.s { left: 12px; right: 12px; height: 6px; cursor: ns-resize; }
+  .rz.e, .rz.w { top: 12px; bottom: 12px; width: 6px; cursor: ew-resize; }
+  .rz.n { top: 0; } .rz.s { bottom: 0; } .rz.e { right: 0; } .rz.w { left: 0; }
+  .rz.ne, .rz.nw, .rz.se, .rz.sw { width: 14px; height: 14px; }
+  .rz.nw { top: 0; left: 0; cursor: nwse-resize; } .rz.se { bottom: 0; right: 0; cursor: nwse-resize; }
+  .rz.ne { top: 0; right: 0; cursor: nesw-resize; } .rz.sw { bottom: 0; left: 0; cursor: nesw-resize; }
+  .win-photo .rz.ne, .win-photo .rz.nw, .win-photo .rz.se, .win-photo .rz.sw { cursor: ew-resize; }
+  .win.maxed .rz { display: none; }
+  @media (max-width: 900px) { .rz { display: none; } }
+  @media (min-width: 901px) {
+    .wall .win.maxed { left: 0 !important; top: 30px !important; right: auto !important; width: 100% !important;
+      height: calc(100% - 30px - 84px) !important; border-radius: 0; }
+    .wall .win-photo.maxed { height: auto !important; max-height: calc(100% - 114px); overflow: auto; }
+  }
   @media (prefers-reduced-motion: reduce) { .shade { transition: none; } }
 </style>
 </head>
@@ -252,6 +289,7 @@
     <div class="grp" role="group" aria-label="Files">
     <button type="button" class="icon" data-open="cv"><span class="g doc" aria-hidden="true">PDF</span>cv.pdf</button>
     <button type="button" class="icon" data-open="photo"><span class="g" aria-hidden="true"><img src="/sebastian.jpg" alt=""></span>sebastian.jpg</button>
+    <button type="button" class="icon" data-open="proj"><span class="g folder" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1 4.5A1.5 1.5 0 0 1 2.5 3h3.38c.4 0 .78.16 1.06.44L8 4.5h5.5A1.5 1.5 0 0 1 15 6v6.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 12.5z"/></svg></span>projects</button>
     <button type="button" class="icon" data-open="note"><span class="g txt" aria-hidden="true"><i></i><i></i><i></i><i></i></span>message.txt</button>
     <button type="button" class="icon" id="open-term"><span class="g term" aria-hidden="true">$_</span>terminal</button>
     </div>
@@ -259,7 +297,7 @@
 
 
   <section class="win win-note" id="win-note" aria-label="message.txt" hidden>
-    <div class="bar"><div class="dots"><button type="button" data-close="note" aria-label="Close message.txt"><span style="background:#ff5f57" data-g="×"></span></button><button type="button" tabindex="-1" aria-hidden="true"><span style="background:#febc2e"></span></button><button type="button" tabindex="-1" aria-hidden="true"><span style="background:#28c840"></span></button></div><span class="t" id="note-title">message.txt</span></div>
+    <div class="bar"><div class="dots"><button type="button" data-close="note" aria-label="Close message.txt"><span style="background:#ff5f57" data-g="×"></span></button><button type="button" tabindex="-1" aria-hidden="true"><span style="background:#febc2e"></span></button><button type="button" data-max="note" aria-label="Maximize" title="Maximize"><span style="background:#28c840" data-g="+"></span></button></div><span class="t" id="note-title">message.txt</span></div>
     <div class="note-menu">
       <button type="button" id="note-save">Save</button>
       <button type="button" id="note-send" class="send">Send</button>
@@ -273,13 +311,49 @@
     <div class="note-foot"><span id="note-count">0 / 4000</span><span>to sebastian@grof.dev</span></div>
   </section>
 
+  <section class="win win-proj" id="win-proj" aria-label="projects" hidden>
+    <div class="bar"><div class="dots"><button type="button" data-close="proj" aria-label="Close projects"><span style="background:#ff5f57" data-g="×"></span></button><button type="button" tabindex="-1" aria-hidden="true"><span style="background:#febc2e"></span></button><button type="button" data-max="proj" aria-label="Maximize" title="Maximize"><span style="background:#28c840" data-g="+"></span></button></div><span class="t">~/projects</span></div>
+    <div class="proj-list">
+      <article class="proj">
+        <p class="proj-path">~/projects/tabbycat</p>
+        <h3>Tabbycat fork for SDA</h3>
+        <p class="proj-lede">A maintained fork of Tabbycat, the open-source debate tournament software, adapted for SDA tournament operations and hosting.</p>
+        <ul>
+          <li>Draw generation and bye selection, including solo elimination draws</li>
+          <li>Cross-examination support and the SDA one-speech format (JDL)</li>
+          <li>Season qualification tools: regional rankings and configurable N-1 ranking</li>
+          <li>Private-URL ballots with editable text feedback</li>
+          <li>Feedback, judge statistics and full tournament results sent to the SDA Database through its API</li>
+          <li>Slovak localisation additions and fixes</li>
+        </ul>
+        <p class="proj-tags"><span>Python</span><span>Django</span><span>Docker</span><span>AGPL-3.0</span></p>
+        <p class="proj-links"><a href="https://github.com/slovakdebate/tabbycat" target="_blank" rel="noopener">slovakdebate/tabbycat ↗</a><a href="https://github.com/TabbycatDebate/tabbycat" target="_blank" rel="noopener">upstream ↗</a></p>
+      </article>
+      <article class="proj">
+        <p class="proj-path">~/projects/sda-database</p>
+        <h3>SDA Database</h3>
+        <p class="proj-lede">The judge accreditation system of the Slovak Debate Association. It turns assessments from tournaments into a transparent, traceable accreditation process, and is used across all SDA tournaments.</p>
+        <ul>
+          <li>Candidates, level-increase proposals, reviews and suspensions in one place, with a full history</li>
+          <li>A record for every judge: assessments, feedback, milestones and activity across seasons</li>
+          <li>Fair assessment counting: only authorized assessors count, and assessments expire after a year</li>
+          <li>Judging statistics by league, region and tournament</li>
+          <li>Assessments and feedback arrive automatically from Tabbycat during tournaments</li>
+          <li>Role-based access, two-factor authentication, and a profile where judges follow their own progress</li>
+        </ul>
+        <p class="proj-tags"><span>Python</span><span>Django</span><span>PostgreSQL</span><span>Tabbycat API</span></p>
+        <p class="proj-links"><span class="muted">Internal tool · private repository</span></p>
+      </article>
+    </div>
+  </section>
+
   <section class="win win-photo" id="win-photo" aria-label="sebastian.jpg" hidden>
-    <div class="bar"><div class="dots"><button type="button" data-close="photo" aria-label="Close photo"><span style="background:#ff5f57" data-g="×"></span></button><button type="button" tabindex="-1" aria-hidden="true"><span style="background:#febc2e"></span></button><button type="button" tabindex="-1" aria-hidden="true"><span style="background:#28c840"></span></button></div><span class="t">sebastian.jpg</span></div>
+    <div class="bar"><div class="dots"><button type="button" data-close="photo" aria-label="Close photo"><span style="background:#ff5f57" data-g="×"></span></button><button type="button" tabindex="-1" aria-hidden="true"><span style="background:#febc2e"></span></button><button type="button" data-max="photo" aria-label="Maximize" title="Maximize"><span style="background:#28c840" data-g="+"></span></button></div><span class="t">sebastian.jpg</span></div>
     <img src="/sebastian.jpg" width="480" height="480" alt="Sebastian Grof">
   </section>
 
   <section class="win win-cv" id="win-cv" aria-label="cv.pdf">
-    <div class="bar"><div class="dots"><button type="button" data-close="cv" aria-label="Close cv"><span style="background:#ff5f57" data-g="×"></span></button><button type="button" tabindex="-1" aria-hidden="true"><span style="background:#febc2e"></span></button><button type="button" tabindex="-1" aria-hidden="true"><span style="background:#28c840"></span></button></div><span class="t">cv.pdf</span></div>
+    <div class="bar"><div class="dots"><button type="button" data-close="cv" aria-label="Close cv"><span style="background:#ff5f57" data-g="×"></span></button><button type="button" tabindex="-1" aria-hidden="true"><span style="background:#febc2e"></span></button><button type="button" data-max="cv" aria-label="Maximize" title="Maximize"><span style="background:#28c840" data-g="+"></span></button></div><span class="t">cv.pdf</span></div>
     <div class="viewer">
       <article class="paper">
         <header class="cv-head">
@@ -416,6 +490,7 @@
       <nav aria-label="Links">
         <a href="mailto:sebastian@grof.dev"><span>email</span><span>sebastian@grof.dev</span></a>
         <a href="#cv" data-desk="cv"><span>cv</span><span>open cv.pdf →</span></a>
+        <a href="#projects" data-desk="proj"><span>projects</span><span>open ~/projects →</span></a>
         <a href="#message" data-desk="note"><span>message</span><span>leave me a note →</span></a>
         <a href="/cv"><span>linkedin</span><span>sebastian-grof ↗</span></a>
         <a href="/github"><span>github</span><span>sebastian-grof ↗</span></a>
@@ -463,10 +538,12 @@
     ['fastfetch', 'portrait and stack'],
     ['ls', 'list links'],
     ['cv', 'open my CV'],
+    ['projects', 'things I have built'],
     ['message', 'leave me a message'],
     ['linkedin · github · ig · bluesky', 'open a profile'],
     ['email', 'write me an email'],
     ['clear', 'clear the screen'],
+    ['esc', 'go to the desktop'],
   ];
 
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -478,6 +555,7 @@
   const commands = {
     cv() { desk('cv'); return line('Opening cv.pdf…', 'dim'); },
     message() { desk('note'); return line('Opening message.txt…', 'dim'); },
+    projects() { desk('proj'); return line('Opening ~/projects…', 'dim'); },
     desktop() { desk(null); return null; },
     help() {
       const g = el('div', 'res help');
@@ -606,7 +684,7 @@
   const desk = (on) => { root.classList.toggle('desk', on); wall.inert = !on; };
 
   // Desktop windows: icons open them, the red dot closes them, the title bar drags them.
-  const wins = { cv: document.getElementById('win-cv'), photo: document.getElementById('win-photo'), note: document.getElementById('win-note') };
+  const wins = { cv: document.getElementById('win-cv'), photo: document.getElementById('win-photo'), note: document.getElementById('win-note'), proj: document.getElementById('win-proj') };
   let z = 3;
   const front = (w) => { w.style.zIndex = ++z; };
   wall.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => {
@@ -614,11 +692,18 @@
     if (matchMedia('(max-width: 900px)').matches) w.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }));
   wall.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => { wins[b.dataset.close].hidden = true; }));
+  wall.querySelectorAll('[data-max]').forEach((b) => b.addEventListener('click', () => {
+    if (matchMedia('(max-width: 900px)').matches) return;
+    const w = wins[b.dataset.max], on = w.classList.toggle('maxed');
+    b.setAttribute('aria-label', on ? 'Restore size' : 'Maximize'); b.title = on ? 'Restore size' : 'Maximize';
+    front(w);
+  }));
   Object.values(wins).forEach((w) => {
     w.addEventListener('pointerdown', () => front(w));
     const bar = w.querySelector('.bar');
     bar.addEventListener('pointerdown', (e) => {
       if (e.target.closest('button') || matchMedia('(max-width: 900px)').matches) return;
+      if (w.classList.contains('maxed')) return;
       const r = w.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
       bar.setPointerCapture(e.pointerId);
       const move = (ev) => {
@@ -671,6 +756,38 @@
       else status('Could not send. Email sebastian@grof.dev instead', 'err');
     } catch { status('Could not send. Check your connection', 'err'); }
     nSend.disabled = false;
+  });
+
+  // Resize handles on every edge and corner. The photo only changes width,
+  // so the picture keeps its shape.
+  Object.values(wins).forEach((w) => {
+    const photo = w === wins.photo;
+    const dirs = photo ? ['e', 'w', 'ne', 'nw', 'se', 'sw'] : ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
+    dirs.forEach((d) => {
+      const h = document.createElement('div');
+      h.className = 'rz ' + d; h.setAttribute('aria-hidden', 'true');
+      w.append(h);
+      h.addEventListener('pointerdown', (e) => {
+        if (w.classList.contains('maxed') || matchMedia('(max-width: 900px)').matches) return;
+        e.preventDefault(); e.stopPropagation(); front(w);
+        const x0 = e.clientX, y0 = e.clientY;
+        const L = w.offsetLeft, T = w.offsetTop, W = w.offsetWidth, H = w.offsetHeight;
+        const minW = photo ? 180 : 280, minH = 180;
+        h.setPointerCapture(e.pointerId);
+        const move = (ev) => {
+          const dx = ev.clientX - x0, dy = ev.clientY - y0;
+          let l = L, t = T, wd = W, ht = H;
+          if (d.includes('e')) wd = Math.max(minW, W + dx);
+          if (d.includes('w')) { wd = Math.max(minW, W - dx); l = L + W - wd; }
+          if (!photo && d.includes('s')) ht = Math.max(minH, H + dy);
+          if (!photo && d.includes('n')) { t = Math.max(30, Math.min(T + H - minH, T + dy)); ht = T + H - t; }
+          Object.assign(w.style, { left: l + 'px', top: t + 'px', width: wd + 'px', right: 'auto' });
+          if (!photo) w.style.height = ht + 'px';
+        };
+        const up = () => { h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); };
+        h.addEventListener('pointermove', move); h.addEventListener('pointerup', up);
+      });
+    });
   });
 
   const clock = document.getElementById('clock');
@@ -726,6 +843,12 @@
     }
   };
   document.addEventListener('desk', (e) => toDesk(e.detail));
+  // Esc leaves the terminal for the desktop.
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || root.classList.contains('desk') || document.fullscreenElement) return;
+    e.preventDefault();
+    toDesk(null);
+  });
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[data-desk]');
     if (!a) return;
