@@ -293,6 +293,13 @@
 
   .info .lede { margin: 14px 0 0; max-width: 46ch; color: var(--ink); line-height: 1.5; }
   .info a.fl { color: var(--key); }
+  .cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 0; }
+  .cta .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 8px;
+    border: 1px solid #3a3d43; color: var(--ink); font-weight: 500; transition: background .15s ease, border-color .15s ease; }
+  .cta .btn:hover { background: #26282c; border-color: #5b5e64; }
+  .cta .btn.primary { background: var(--ok); border-color: var(--ok); color: #0e0f11; font-weight: 700; }
+  .cta .btn.primary:hover { background: #63d18c; border-color: #63d18c; }
+  .cta .btn:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
   .info a.fl:hover { text-decoration: underline; text-underline-offset: 4px; }
   .win .bar .dl { margin-left: auto; padding: 8px 12px; border-radius: 6px; font-size: 12px; color: var(--ink); background: #33363b; }
   .win .bar .dl:hover { background: #3d4046; }
@@ -532,14 +539,16 @@
           <dt class="gap">Languages:</dt><dd class="gap">Python · TypeScript · C</dd>
           <dt>Stack:</dt><dd>Django · Vue · Nuxt · PostgreSQL · Docker</dd>
         </dl>
+        <p class="cta">
+          <a class="btn primary" href="#projects" data-desk="proj">See my projects →</a>
+          <a class="btn" href="#cv" data-desk="cv">Open CV</a>
+        </p>
       </div>
     </div>
 
     <div class="links">
       <p><span class="p">$</span> ls ~/links</p>
       <nav aria-label="Links">
-        <a href="#projects" data-desk="proj"><span>projects</span><span>open ~/projects →</span></a>
-        <a href="#cv" data-desk="cv"><span>cv</span><span>open cv.pdf →</span></a>
         <a href="#message" data-desk="note"><span>message</span><span>leave me a note →</span></a>
         <a href="mailto:sebastian@grof.dev"><span>email</span><span>sebastian@grof.dev</span></a>
         <a href="/github"><span>github</span><span>sebastian-grof ↗</span></a>
